@@ -1,0 +1,27 @@
+# 環境變數：只追蹤 example
+.env
+.env.*
+!.env.*.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# 模型權重
+*.gguf
+*.safetensors
+
+# 日誌、系統檔與本機資料
+*.log
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+.idea/
+.legacy/
+.vscode/

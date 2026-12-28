@@ -1,0 +1,138 @@
+<div align="center">
+  <img width="100%" src="assets/banner.svg" alt="tiny-harness">
+  <h3>A harness small enough to trust on an AI.</h3>
+  <p>
+    <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.9%2B-FF5A1F" alt="Python 3.9+"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FF5A1F" alt="MIT license"></a>
+    <!-- After the first release, use https://img.shields.io/pypi/v/tiny-harness and link to https://pypi.org/project/tiny-harness/ -->
+    <img src="https://img.shields.io/badge/PyPI-coming_soon-lightgrey" alt="PyPI: coming soon">
+  </p>
+</div>
+
+---
+
+tiny-harness is an open source, lightweight agent harness in Python, made for beginners and for developers who want to understand the loop underneath. A large language model on its own only outputs text. An agent harness is the execution layer around it: it registers your Python functions as tools, runs the calls the model picks, and returns the results to the model until it reaches a final answer.
+
+If you can write a Python function, you can start, with no heavy framework and no paid API. By default tiny-harness runs with a local Ollama model (no API key, no bill). It runs `@safe` functions by itself and holds `@danger` ones for approval. The whole loop is in [core.py](tiny/core.py) (under 300 lines), and you can read it from top to bottom.
+
+<p align="center"><img width="720" src="assets/demo.svg" alt="One function that checks a service, saved and ready to chat with"></p>
+
+## Run it
+
+Install Python 3.9 or later and [Ollama](https://ollama.com), download this project, and add `ops.py` to it:
+
+```python
+def check(service: str) -> str:
+    """Check the status of a service."""
+    return "down" if service == "checkout" else "running"
+```
+
+```bash
+ollama pull qwen3:8b  # about 5 GB
+python3 -m tiny qwen3:8b --tools ops.py
+```
+
+Ask it, and press `y` to let it check:
+
+```text
+Is checkout ok?
+```
+
+## Give it a tug
+
+Functions without a mark ask every time. `@safe` lets one run right away, and `@danger` can have a condition. Add one to `ops.py` that restarts services, and only staging goes through by itself:
+
+```python
+from tiny import danger, safe
+
+
+@safe
+@danger(when=lambda args: args["env"] != "staging")
+def restart(service: str, env: str) -> str:
+    """Restart a service. env is staging or production."""
+    return f"Restarted {service} in {env}"
+```
+
+Now call it from your own code and leave out the approval on purpose:
+
+```python
+from ops import check, restart
+from tiny import openai_compat, run
+
+run("checkout is down, restart production", openai_compat("qwen3:8b"), tools=[check, restart])
+```
+
+```text
+ValueError: restart is marked @danger, so it needs the approve plugin: approve([restart], ask)
+```
+
+It refuses to run. Add the approval and try again:
+
+```python
+from ops import check, restart
+from tiny import approve, openai_compat, run
+
+
+def ask(name, args):
+    return input(f"{name} {args} [y/n] ") == "y"
+
+
+result = run(
+    "checkout is down, restart production",
+    openai_compat("qwen3:8b"),
+    tools=[check, restart],
+    plugins=[approve([check, restart], ask)],
+)
+print(result["output"])
+```
+
+## Plug something in
+
+Add this to the end of `ops.py`, and every tool call is written to `audit.log`:
+
+```python
+def audit(name, args, result, ok):
+    with open("audit.log", "a", encoding="utf-8") as f:
+        print(name, args, "ok" if ok else "failed", file=f)
+
+
+plugins = [{"after_tool": audit}]
+```
+
+You can hook into `before_model`, `after_model`, `before_tool`, `after_tool` and `before_finish`. The built-in approval and context cleanup are written the same way, see [plugins.py](tiny/plugins.py).
+
+You can replace `openai_compat` with your own function that takes `messages` and `tools` and returns one message. The loop itself is in [core.py](tiny/core.py).
+
+## Install
+
+You don't need to install anything for the steps above. Installing adds a full-screen chat and the shorter `tiny` command. In the project folder:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install .
+```
+
+It goes into the `.venv` folder and leaves your other Python setups alone. In a new terminal, run the second line before you use `tiny`.
+
+## More
+
+If you have not installed it, write `python3 -m tiny` instead of `tiny`.
+
+```bash
+tiny qwen3:8b --tools ops.py --resume last         # pick up the last chat
+tiny MODEL --tools ops.py --url URL                # any OpenAI-compatible service, key in the API_KEY variable
+tiny qwen3:8b --tools ops.py --pack ops.pyz        # pack it into one file, run with python3 ops.pyz
+tiny --help
+```
+
+## Development
+
+With [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv sync --locked
+uv run scripts/check.py
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Maintainer: [nangong5421](https://github.com/nangong5421)

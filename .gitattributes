@@ -1,0 +1,16 @@
+# 一律以 LF 收進版控。少了這一條，Windows 的編輯器會把整個檔案改成 CRLF，
+# 於是 diff 上是「整份重寫」，真正改動的那幾行完全看不出來。
+* text=auto eol=lf
+
+# 二進位與鎖定檔不要碰。
+*.png binary
+*.jpg binary
+*.gif binary
+*.pdf binary
+*.zip binary
+uv.lock -diff
+*.mp4 binary
+*.webm binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
