@@ -8,8 +8,7 @@
   <p>
     <a href="https://github.com/nangong5421/tiny-harness/blob/HEAD/pyproject.toml"><img src="https://img.shields.io/badge/Python-3.9%2B-FF5A1F" alt="Python 3.9+"></a>
     <a href="https://github.com/nangong5421/tiny-harness/blob/HEAD/LICENSE"><img src="https://img.shields.io/badge/license-MIT-FF5A1F" alt="MIT license"></a>
-    <!-- After the first release, use https://img.shields.io/pypi/v/tiny-agent-harness and link to https://pypi.org/project/tiny-agent-harness/ -->
-    <img src="https://img.shields.io/badge/PyPI-coming_soon-lightgrey" alt="PyPI: coming soon">
+    <a href="https://pypi.org/project/tiny-agent-harness/"><img src="https://img.shields.io/pypi/v/tiny-agent-harness?color=FF5A1F" alt="PyPI"></a>
   </p>
 </div>
 
@@ -109,12 +108,12 @@ You can replace `openai_compat` with your own function that takes `messages` and
 
 ## Install
 
-You don't need to install anything for the steps above. Installing adds a full-screen chat and the shorter `tiny` command. In the project folder:
+You don't need to install anything for the steps above. Installing adds a full-screen chat and the shorter `tiny` command, and you no longer need to download the project. In the folder with `ops.py`:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
-pip install .
+pip install tiny-agent-harness
 ```
 
 It goes into the `.venv` folder and leaves your other Python setups alone. In a new terminal, run the second line before you use `tiny`.

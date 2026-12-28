@@ -8,8 +8,7 @@
   <p>
     <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.9%2B-FF5A1F" alt="Python 3.9+"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FF5A1F" alt="MIT license"></a>
-    <!-- 首次發布後改用 https://img.shields.io/pypi/v/tiny-agent-harness，並連到 https://pypi.org/project/tiny-agent-harness/ -->
-    <img src="https://img.shields.io/badge/PyPI-coming_soon-lightgrey" alt="PyPI: coming soon">
+    <a href="https://pypi.org/project/tiny-agent-harness/"><img src="https://img.shields.io/pypi/v/tiny-agent-harness?color=FF5A1F" alt="PyPI"></a>
   </p>
 </div>
 
@@ -109,12 +108,12 @@ plugins = [{"after_tool": audit}]
 
 ## 安裝
 
-前面的步驟都不用安裝。裝了之後會有全螢幕介面，指令也縮短成 `tiny`。在專案資料夾裡執行：
+前面的步驟都不用安裝。裝了之後會有全螢幕介面，指令也縮短成 `tiny`，之後不必再下載專案。在放 `ops.py` 的資料夾裡執行：
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate  # Windows：.venv\Scripts\activate
-pip install .
+pip install tiny-agent-harness
 ```
 
 它會裝在 `.venv` 資料夾裡，不影響電腦上其他的 Python。開新的終端機時，先執行第二行再用 `tiny`。
