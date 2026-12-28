@@ -29,6 +29,8 @@ Docs: 補齊本機安裝步驟
 
 版號採用 SemVer，唯一來源是 `VERSION`；`0.x` 期間，破壞相容的變更升 MINOR。stable 的 tag 為 `vX.Y.Z`，建立後不移動、不重用。
 
+推送 stable tag 後，由 `publish.yml` 檢查並發布到 PyPI。tag 必須與 `VERSION` 一致，且提交已在 `main`。
+
 ## 授權
 
 提交的內容依 [LICENSE](LICENSE) 處理。

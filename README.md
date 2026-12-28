@@ -1,13 +1,13 @@
 <div align="center">
-  <img width="100%" src="assets/banner.svg" alt="tiny-harness">
+  <img width="100%" src="https://raw.githubusercontent.com/nangong5421/tiny-harness/HEAD/assets/banner.svg" alt="tiny-harness">
   <h3>A harness so small, you'd dare put it on an AI.</h3>
   <p>
-    <a href="README.md"><img src="https://img.shields.io/badge/English-FF5A1F?style=for-the-badge" alt="English"></a>
-    <a href="README.zh-TW.md"><img src="https://img.shields.io/badge/%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87-555555?style=for-the-badge" alt="繁體中文"></a>
+    <a href="https://github.com/nangong5421/tiny-harness/blob/HEAD/README.md"><img src="https://img.shields.io/badge/English-FF5A1F?style=for-the-badge" alt="English"></a>
+    <a href="https://github.com/nangong5421/tiny-harness/blob/HEAD/README.zh-TW.md"><img src="https://img.shields.io/badge/%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87-555555?style=for-the-badge" alt="繁體中文"></a>
   </p>
   <p>
-    <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.9%2B-FF5A1F" alt="Python 3.9+"></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FF5A1F" alt="MIT license"></a>
+    <a href="https://github.com/nangong5421/tiny-harness/blob/HEAD/pyproject.toml"><img src="https://img.shields.io/badge/Python-3.9%2B-FF5A1F" alt="Python 3.9+"></a>
+    <a href="https://github.com/nangong5421/tiny-harness/blob/HEAD/LICENSE"><img src="https://img.shields.io/badge/license-MIT-FF5A1F" alt="MIT license"></a>
     <!-- After the first release, use https://img.shields.io/pypi/v/tiny-agent-harness and link to https://pypi.org/project/tiny-agent-harness/ -->
     <img src="https://img.shields.io/badge/PyPI-coming_soon-lightgrey" alt="PyPI: coming soon">
   </p>
@@ -17,9 +17,9 @@
 
 tiny-harness is an open source, lightweight agent harness in Python, made for beginners and for developers who want to understand the loop underneath. A large language model on its own only outputs text. An agent harness is the execution layer around it: it registers your Python functions as tools, runs the calls the model picks, and returns the results to the model until it reaches a final answer.
 
-If you can write a Python function, you can start, with no heavy framework and no paid API. tiny-harness works with any OpenAI-compatible service, local or in the cloud. The examples use a local Ollama model (no API key, no bill). It runs `@safe` functions by itself and holds `@danger` ones for approval. The whole loop is in [core.py](tiny/core.py) (under 300 lines), and you can read it from top to bottom.
+If you can write a Python function, you can start, with no heavy framework and no paid API. tiny-harness works with any OpenAI-compatible service, local or in the cloud. The examples use a local Ollama model (no API key, no bill). It runs `@safe` functions by itself and holds `@danger` ones for approval. The whole loop is in [core.py](https://github.com/nangong5421/tiny-harness/blob/HEAD/tiny/core.py) (under 300 lines), and you can read it from top to bottom.
 
-<p align="center"><img width="720" src="assets/demo.svg" alt="One function that checks a service, saved and ready to chat with"></p>
+<p align="center"><img width="720" src="https://raw.githubusercontent.com/nangong5421/tiny-harness/HEAD/assets/demo.svg" alt="One function that checks a service, saved and ready to chat with"></p>
 
 ## Run it
 
@@ -103,9 +103,9 @@ def audit(name, args, result, ok):
 plugins = [{"after_tool": audit}]
 ```
 
-You can hook into `before_model`, `after_model`, `before_tool`, `after_tool` and `before_finish`. The built-in approval and context cleanup are written the same way, see [plugins.py](tiny/plugins.py).
+You can hook into `before_model`, `after_model`, `before_tool`, `after_tool` and `before_finish`. The built-in approval and context cleanup are written the same way, see [plugins.py](https://github.com/nangong5421/tiny-harness/blob/HEAD/tiny/plugins.py).
 
-You can replace `openai_compat` with your own function that takes `messages` and `tools` and returns one message. The loop itself is in [core.py](tiny/core.py).
+You can replace `openai_compat` with your own function that takes `messages` and `tools` and returns one message. The loop itself is in [core.py](https://github.com/nangong5421/tiny-harness/blob/HEAD/tiny/core.py).
 
 ## Install
 
@@ -139,4 +139,4 @@ uv sync --locked
 uv run scripts/check.py
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Maintainer: [nangong5421](https://github.com/nangong5421)
+See [CONTRIBUTING.md](https://github.com/nangong5421/tiny-harness/blob/HEAD/CONTRIBUTING.md). Maintainer: [nangong5421](https://github.com/nangong5421)
