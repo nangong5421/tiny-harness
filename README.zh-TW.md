@@ -8,7 +8,7 @@
   <p>
     <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.9%2B-FF5A1F" alt="Python 3.9+"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FF5A1F" alt="MIT license"></a>
-    <!-- 首次發布後改用 https://img.shields.io/pypi/v/tiny-harness，並連到 https://pypi.org/project/tiny-harness/ -->
+    <!-- 首次發布後改用 https://img.shields.io/pypi/v/tiny-agent-harness，並連到 https://pypi.org/project/tiny-agent-harness/ -->
     <img src="https://img.shields.io/badge/PyPI-coming_soon-lightgrey" alt="PyPI: coming soon">
   </p>
 </div>
@@ -17,7 +17,7 @@
 
 tiny-harness 是一個開源的 Python 輕量級 agent harness，專為新手與想讀懂底層迴圈的開發者設計。大語言模型本身只會輸出文字，agent harness 則是套在模型外面的執行層：把你的 Python 函式註冊為工具、執行模型挑選的呼叫、再把結果回傳給模型，直到得出最終答案。
 
-只要會寫 Python 函式就能開始，不需要重型框架或付費 API。tiny-harness 預設搭配本機 Ollama 模型執行（無 API 金鑰、無帳單），並支援 `@safe` 自動執行與 `@danger` 審批攔截；完整執行迴圈位於 [core.py](tiny/core.py)（不到 300 行），可從頭讀到尾。
+只要會寫 Python 函式就能開始，不需要重型框架或付費 API。tiny-harness 可接任何 OpenAI 相容服務，本機或雲端都行，以下以本機 Ollama 模型為例（無 API 金鑰、無帳單）；支援 `@safe` 自動執行與 `@danger` 審批攔截；完整執行迴圈位於 [core.py](tiny/core.py)（不到 300 行），可從頭讀到尾。
 
 <p align="center"><img width="720" src="assets/demo.svg" alt="一個查服務狀態的函式，存檔後就能用聊的操作"></p>
 
@@ -42,7 +42,7 @@ python3 -m tiny qwen3:8b --tools ops.py
 checkout 還好嗎？
 ```
 
-## 拉拉看
+## 拉拉看：危險操作先審批
 
 沒有標記的函式，每次都會問。加上 `@safe` 就直接跑，`@danger` 可以寫條件。在 `ops.py` 再加一個會重啟服務的，只有 staging 能直接動手：
 
@@ -90,7 +90,7 @@ result = run(
 print(result["output"])
 ```
 
-## 加外掛
+## 加外掛：記錄每次工具呼叫
 
 在 `ops.py` 最後加上這段，每次呼叫工具都會記進 `audit.log`：
 

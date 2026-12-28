@@ -8,7 +8,7 @@
   <p>
     <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.9%2B-FF5A1F" alt="Python 3.9+"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FF5A1F" alt="MIT license"></a>
-    <!-- After the first release, use https://img.shields.io/pypi/v/tiny-harness and link to https://pypi.org/project/tiny-harness/ -->
+    <!-- After the first release, use https://img.shields.io/pypi/v/tiny-agent-harness and link to https://pypi.org/project/tiny-agent-harness/ -->
     <img src="https://img.shields.io/badge/PyPI-coming_soon-lightgrey" alt="PyPI: coming soon">
   </p>
 </div>
@@ -17,7 +17,7 @@
 
 tiny-harness is an open source, lightweight agent harness in Python, made for beginners and for developers who want to understand the loop underneath. A large language model on its own only outputs text. An agent harness is the execution layer around it: it registers your Python functions as tools, runs the calls the model picks, and returns the results to the model until it reaches a final answer.
 
-If you can write a Python function, you can start, with no heavy framework and no paid API. By default tiny-harness runs with a local Ollama model (no API key, no bill). It runs `@safe` functions by itself and holds `@danger` ones for approval. The whole loop is in [core.py](tiny/core.py) (under 300 lines), and you can read it from top to bottom.
+If you can write a Python function, you can start, with no heavy framework and no paid API. tiny-harness works with any OpenAI-compatible service, local or in the cloud. The examples use a local Ollama model (no API key, no bill). It runs `@safe` functions by itself and holds `@danger` ones for approval. The whole loop is in [core.py](tiny/core.py) (under 300 lines), and you can read it from top to bottom.
 
 <p align="center"><img width="720" src="assets/demo.svg" alt="One function that checks a service, saved and ready to chat with"></p>
 
@@ -42,7 +42,7 @@ Ask it, and press `y` to let it check:
 Is checkout ok?
 ```
 
-## Give it a tug
+## Give it a tug: approve risky calls
 
 Functions without a mark ask every time. `@safe` lets one run right away, and `@danger` can have a condition. Add one to `ops.py` that restarts services, and only staging goes through by itself:
 
@@ -90,7 +90,7 @@ result = run(
 print(result["output"])
 ```
 
-## Plug something in
+## Plug something in: log every tool call
 
 Add this to the end of `ops.py`, and every tool call is written to `audit.log`:
 

@@ -3,14 +3,29 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tiny-harness"
+name = "tiny-agent-harness"
 dynamic = ["version"]
-description = "A tiny, pluggable agent harness"
+description = "Lightweight Python agent harness: turn your own functions into AI tools, run them with any OpenAI-compatible model (such as local Ollama), and approve risky calls"
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
 license-files = ["LICENSE"]
+keywords = ["agent", "ai-agent", "agent-harness", "llm", "tool-calling", "human-in-the-loop", "openai-compatible", "ollama"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = ["prompt_toolkit>=3.0.50,<4"]
+
+[project.urls]
+Homepage = "https://github.com/nangong5421/tiny-harness"
+Issues = "https://github.com/nangong5421/tiny-harness/issues"
 
 [project.scripts]
 tiny = "tiny.__main__:main"
