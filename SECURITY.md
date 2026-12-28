@@ -12,8 +12,7 @@
 
 安全問題不以公開 issue、PR 或討論回報。
 
-- 私有倉庫：私訊 README 所列的維護者。
-- 公開倉庫：使用本倉庫 Security 分頁的 Report a vulnerability。
+使用本倉庫 Security 分頁的 Report a vulnerability。
 
 回報時盡量提供：
 
