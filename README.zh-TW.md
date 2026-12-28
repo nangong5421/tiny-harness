@@ -2,6 +2,10 @@
   <img width="100%" src="assets/banner.svg" alt="tiny-harness">
   <h3>夠小，才敢套在 AI 身上的 harness。</h3>
   <p>
+    <a href="README.md"><img src="https://img.shields.io/badge/English-555555?style=for-the-badge" alt="English"></a>
+    <a href="README.zh-TW.md"><img src="https://img.shields.io/badge/%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87-FF5A1F?style=for-the-badge" alt="繁體中文"></a>
+  </p>
+  <p>
     <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.9%2B-FF5A1F" alt="Python 3.9+"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FF5A1F" alt="MIT license"></a>
     <!-- 首次發布後改用 https://img.shields.io/pypi/v/tiny-harness，並連到 https://pypi.org/project/tiny-harness/ -->

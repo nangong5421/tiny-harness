@@ -1,6 +1,10 @@
 <div align="center">
   <img width="100%" src="assets/banner.svg" alt="tiny-harness">
-  <h3>A harness small enough to trust on an AI.</h3>
+  <h3>A harness so small, you'd dare put it on an AI.</h3>
+  <p>
+    <a href="README.md"><img src="https://img.shields.io/badge/English-FF5A1F?style=for-the-badge" alt="English"></a>
+    <a href="README.zh-TW.md"><img src="https://img.shields.io/badge/%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87-555555?style=for-the-badge" alt="繁體中文"></a>
+  </p>
   <p>
     <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.9%2B-FF5A1F" alt="Python 3.9+"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FF5A1F" alt="MIT license"></a>
