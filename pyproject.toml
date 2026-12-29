@@ -41,7 +41,8 @@ version = { file = "VERSION" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-n 4"
+# A folder of its own: the last pytest for Python 3.9 shares one in /tmp that others can prepare (CVE-2025-71176)
+addopts = "-n 4 --basetemp=.pytest_tmp"
 
 [tool.ruff]
 line-length = 120
