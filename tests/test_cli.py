@@ -30,6 +30,11 @@ def test_cli_url_chat_with_tool():
     assert roles(got[2]) == ["user", "assistant", "tool", "assistant", "user"]
 
 
+def test_cli_shows_its_version():
+    p = subprocess.run([sys.executable, "-m", "tiny", "--version"], capture_output=True, text=True, timeout=20)
+    assert (p.returncode, p.stdout) == (0, f"tiny {Path('VERSION').read_text().strip()}\n"), p
+
+
 def test_cli_reads_url_and_key_from_environment():
     url, got = serve(END)
     p = subprocess.run(
@@ -751,6 +756,10 @@ def test_cli_packs_everything_into_one_file():
             cwd=away,
             stdin=subprocess.DEVNULL,
         )
+        shown = subprocess.run(
+            [sys.executable, "-I", "mine.pyz", "--version"], capture_output=True, text=True, cwd=away
+        )
+    assert shown.stdout == f"tiny {Path('VERSION').read_text().strip()}\n", shown
     assert (p.stdout, p.returncode) == ("ok\n", 0) and results(got[1]["messages"]) == ["pong"], p
     system = "Be brief.\n\n# Using the tools\n\nCall ping first."
     assert got[0]["seed"] == 7 and got[0]["messages"][0]["content"] == system, got[0]

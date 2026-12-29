@@ -49,6 +49,19 @@ def load_file(path: str) -> tuple[list[Tool], list[Plugin], Callable[..., Model]
     return list(dict.fromkeys(tools)), plugins, connect_model, notes  # one function can have two names
 
 
+def version() -> str:
+    """Return the version of tiny."""
+    try:  # the project folder or a packed file
+        return __spec__.loader.get_data(str(Path(__file__).parents[1] / "VERSION")).decode().strip()
+    except OSError:  # installed
+        from importlib import metadata
+
+        try:
+            return metadata.version("tiny-agent-harness")
+        except metadata.PackageNotFoundError:  # only the tiny folder was copied
+            return "unknown"
+
+
 def pack(target: str, tools: str, args: list[str]) -> None:
     """Write tiny, a tools file and the arguments to start with into one file for python3 to run."""
     start = (
@@ -59,6 +72,7 @@ def pack(target: str, tools: str, args: list[str]) -> None:
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("__main__.py", start)
         z.write(tools, "tools.py")
+        z.writestr("VERSION", version())
         for source in Path(__file__).parent.glob("*.py"):
             if source.name not in ("ui.py", "view.py"):  # these need prompt_toolkit
                 z.write(source, f"tiny/{source.name}")
@@ -310,7 +324,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "-v", "--verbose", action="store_true", help="print everything the model returns, as plain text"
     )
+    parser.add_argument("--version", action="store_true", help="print the version and exit")
     args = parser.parse_intermixed_args()  # the task can come after the options
+    if args.version:
+        print(f"tiny {version()}")
+        sys.exit()
     args.url = args.url.rstrip("/")
     if len(list(filter(None, args.tools or []))) > 1:  # a packed file adds an empty one
         parser.error(
