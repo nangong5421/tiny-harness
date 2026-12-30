@@ -564,9 +564,25 @@ def test_errors_say_where_they_come_from():
     def bare() -> str:
         raise AssertionError
 
-    r = run("t", script(calls(("bare", "{}")), END), [bare])
+    def through() -> str:
+        return bare()
+
+    def query() -> str:
+        raise SyntaxError("bad query")
+
+    def evaluates() -> str:
+        return eval("1/0", globals())
+
+    r = run(
+        "t",
+        script(calls(("bare", "{}"), ("through", "{}"), ("query", "{}"), ("evaluates", "{}")), END),
+        [bare, through, query, evaluates],
+    )
     assert results(r["history"]) == [
-        f"Error in bare: AssertionError (test_core.py, line {bare.__code__.co_firstlineno + 1})"
+        f"Error in bare: AssertionError (test_core.py, line {bare.__code__.co_firstlineno + 1})",
+        f"Error in through: AssertionError (test_core.py, line {bare.__code__.co_firstlineno + 1})",
+        f"Error in query: SyntaxError: bad query (test_core.py, line {query.__code__.co_firstlineno + 1})",
+        f"Error in evaluates: ZeroDivisionError: division by zero (test_core.py, line {evaluates.__code__.co_firstlineno + 1})",
     ]
     try:
         compile("def x(:", "other.py", "exec")

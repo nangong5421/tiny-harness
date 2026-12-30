@@ -39,10 +39,11 @@ def test_cli_does_not_take_the_version_of_another_project():
     with tempfile.TemporaryDirectory() as folder:  # only the tiny folder was copied
         shutil.copytree("tiny", Path(folder, "tiny"))
         Path(folder, "VERSION").write_text("9.9.9")
-        Path(folder, "pyproject.toml").write_text('[project]\nname = "shop"')
         code = "import sys; sys.path.insert(0, '.'); sys.argv = ['tiny', '--version']; from tiny.__main__ import main; main()"
-        p = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, cwd=folder)
-    assert p.stdout == "tiny unknown\n", p
+        for project in (b'[project]\nname = "shop"', b'name = "caf\xe9"'):
+            Path(folder, "pyproject.toml").write_bytes(project)
+            p = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, cwd=folder)
+            assert p.stdout == "tiny unknown\n", p
 
 
 def test_cli_says_what_a_tool_does_not_tell_the_model():
@@ -51,7 +52,8 @@ def test_cli_says_what_a_tool_does_not_tell_the_model():
     warning = "check has no docstring and no type hint for service, days"
     p = chat_with_file(url, "", vague, "the task")
     assert warning in p.stderr and p.stdout == "ok\n", p
-    clear = 'def check(service: str, days: int = 1):\n    """Check a service."""\n'
+    assert warning in chat_with_file(url, "", vague).stderr
+    clear = 'def check(service: str, days: int = 1, *args, **more):\n    """Check a service."""\n'
     assert "check has" not in chat_with_file(url, "", clear, "the task").stderr
     own = vague + 'check.__doc__, check.parameters = "Check a service.", {"type": "object"}\n'
     assert "check has" not in chat_with_file(url, "", own, "the task").stderr
@@ -478,7 +480,10 @@ def test_cli_refuses_bad_tools_files():
         ("import os\nos.environ['MISSING']", "KeyError: 'MISSING' (mine.py, line 2)"),
     ]:
         p = chat_with_file("http://127.0.0.1:1", "", source)
-        assert p.returncode == 2 and want in p.stderr and "Traceback" not in p.stderr, (source, p)
+        assert p.returncode == 2 and want in p.stderr and "Traceback" not in p.stderr and "<string>" not in p.stderr, (
+            source,
+            p,
+        )
     for path in ("missing.py", ""):
         assert "cannot load or pack the tools" in chat("http://127.0.0.1:1", "", "--tools", path).stderr
 

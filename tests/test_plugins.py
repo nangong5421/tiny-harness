@@ -38,11 +38,12 @@ def test_only_a_refusal_looks_like_one():
     for tool, call, plugin, want in [
         (add, ADD, {"before_tool": refuse}, "add was not run. Too expensive."),
         (add, ADD, {"before_tool": crash}, "Error in add: KeyError: 'x'"),
+        (locked, ("locked", "{}"), {"before_tool": crash}, "Error in locked: KeyError: 'x' (test_plugins.py, line "),
         (locked, ("locked", "{}"), {}, "Error in locked: PermissionError: no access (test_plugins.py, line "),
     ]:
         r = run_freely("t", script(calls(call), END), [tool], [plugin, {"after_tool": after}])
         assert results(r["history"])[0].startswith(want), r
-    assert seen == [({"a": 1, "b": 2}, False)] * 2 + [({}, False)], seen
+    assert seen == [({"a": 1, "b": 2}, False)] * 2 + [({}, False)] * 2, seen
 
 
 def test_clear_old_changes_the_view_only():
@@ -157,7 +158,18 @@ def test_only_safe_tools_need_no_approval():
         pass
 
     no = lambda name, args: False
-    for tool in (unmarked, w, f, g):
+
+    @safe
+    @warn(when=lambda args: False)
+    def safe_warn():
+        pass
+
+    @safe
+    @danger(when=lambda args: False)
+    def safe_danger():
+        pass
+
+    for tool in (unmarked, w, f, g, safe_warn, safe_danger):
         for plugins in ([], [approve([add], no)], [{"before_tool": lambda name, args: None}]):
             assert f"need approval: {tool.__name__} (" in raises(ValueError, run, "t", script(END), [tool], plugins)
         assert f"need approval: {tool.__name__} (" in raises(ValueError, run, "t", script(END), [], [{"tools": [tool]}])

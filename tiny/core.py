@@ -183,7 +183,7 @@ def run_calls(
                 except PermissionError as e:  # a decision and not a failure, so do not show it as one
                     checked[i] = name, args, f"{name} was not run. {e}"
                 except (Exception, SystemExit) as e:
-                    checked[i] = name, args, failure(name, e)
+                    checked[i] = name, args, failure(name, e, table[name].__module__)
                 except KeyboardInterrupt as e:
                     results[i]["content"] = f"{name} was not run. {str(e) or 'The user stopped it.'}"
                     raise
@@ -226,11 +226,12 @@ def failure(name: str, e: BaseException, module: str = "") -> str:
 def explain(e: BaseException, module: str = "") -> str:
     """Describe an exception, and where in the module it came from: "KeyError: 'x' (ops.py, line 3)"."""
     text, where = ": ".join(filter(None, [type(e).__name__, str(e)])), ""
-    if isinstance(e, SyntaxError):  # says where it is
+    if isinstance(e, SyntaxError) and e.lineno:  # says where it is
         return text
     for frame, line in traceback.walk_tb(e.__traceback__):
-        if frame.f_globals.get("__name__") == module:
-            where = f" ({os.path.basename(frame.f_code.co_filename)}, line {line})"
+        path = frame.f_code.co_filename
+        if frame.f_globals.get("__name__") == module and path != "<string>":  # that is eval, also of type hints
+            where = f" ({os.path.basename(path)}, line {line})"
     return text + where
 
 

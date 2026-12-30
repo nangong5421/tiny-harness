@@ -279,7 +279,8 @@ def terminal(url, source, *flags):
             return seen.decode(errors="replace")
 
         try:
-            wait_for("\x1b[?1049h", "leave")
+            opening = source == PING and "--resume" not in flags
+            wait_for("\x1b[?1049h", "leave", *(["ping has no docstring"] if opening else []))
             yield lambda text: os.write(main, text.encode()), wait_for
             os.write(main, b"\x04")
             end = wait_for("\x1b[?1049l").split("\x1b[?1049l")[1]

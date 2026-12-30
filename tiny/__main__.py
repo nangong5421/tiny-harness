@@ -57,7 +57,7 @@ def read_own(name: str) -> str:
     read = lambda path: __spec__.loader.get_data(str(path)).decode()  # also reads from a packed file
     with contextlib.suppress(OSError):
         return read(package / name)  # where pack() puts it
-    with contextlib.suppress(OSError):
+    with contextlib.suppress(OSError, UnicodeDecodeError):
         if 'name = "tiny-agent-harness"' in read(package.parent / "pyproject.toml"):
             return read(package.parent / name)
     from importlib import metadata
