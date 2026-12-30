@@ -1,6 +1,6 @@
 """What several test files use: stub models, stub servers, and ways to run the tiny command."""
 
-import http.server, json, os, select, subprocess, sys, tempfile, threading, time
+import http.server, json, os, select, subprocess, sys, tempfile, threading, time, unittest
 from pathlib import Path
 
 import tiny
@@ -134,6 +134,8 @@ def roles(request):
 
 def in_terminal(command, lines):
     """Run a command in a terminal. Type one line at every prompt, then Ctrl+D. Return it like subprocess.run, all in stdout."""
+    if os.name == "nt":
+        raise unittest.SkipTest("it needs a Unix terminal")
     import pty, termios
 
     main, side = pty.openpty()

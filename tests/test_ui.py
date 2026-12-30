@@ -250,6 +250,8 @@ def test_ui_opens_with_the_name_in_a_frame():
 @contextlib.contextmanager
 def terminal(url, source, *flags):
     """Run the full-screen chat. Yield functions that type text, and wait until the output contains something."""
+    if os.name == "nt":
+        raise unittest.SkipTest("it needs a Unix terminal")
     import fcntl, pty, select, struct, termios
 
     with tempfile.TemporaryDirectory() as folder:

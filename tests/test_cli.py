@@ -1,6 +1,6 @@
 """The tiny command in plain text: chats, one task, saving, resuming and packing."""
 
-import contextlib, http.server, json, os, shutil, signal, subprocess, sys, tempfile, threading, time, zipfile
+import contextlib, http.server, json, os, shutil, signal, subprocess, sys, tempfile, threading, time, unittest, zipfile
 from pathlib import Path
 
 from tiny.__main__ import describe, make_printer, take_turn
@@ -267,6 +267,8 @@ def test_cli_shows_calls_without_disguise():
 
 
 def test_cli_ignores_answers_typed_before_the_question():
+    if os.name == "nt":
+        raise unittest.SkipTest("it needs a Unix terminal")
     import pty
 
     source = "import time\ndef slow() -> str:\n    print('RUNNING', flush=True)\n    time.sleep(1)\n    return 'x'\n"
@@ -410,7 +412,7 @@ def test_cli_shows_text_while_it_arrives():
     waiting.set()
     rest, _ = p.communicate(timeout=10)
     timer.cancel()
-    assert rest.startswith(b"second\n"), rest
+    assert rest.split()[0] == b"second", rest
 
 
 def test_cli_shows_what_plugins_changed():
@@ -580,6 +582,8 @@ def test_cli_continues_after_losing_the_server():
 
 
 def test_cli_continues_after_ctrl_c():
+    if os.name == "nt":
+        raise unittest.SkipTest("it needs Unix signals")
     url, got = serve(calls(("slow", "{}")), END)
     with tempfile.TemporaryDirectory() as folder:
         with open(f"{folder}/slow.py", "w") as f:
@@ -723,7 +727,7 @@ def test_cli_helps_to_find_the_server_and_the_model():
 
 def test_cli_does_not_ask_what_cannot_be_seen():
     if os.name == "nt":
-        return
+        raise unittest.SkipTest("it needs a Unix terminal")
     import pty
 
     main, side = pty.openpty()
