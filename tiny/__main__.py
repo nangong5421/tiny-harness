@@ -12,7 +12,7 @@ from .core import Message, Model, Plugin, Tool, collect, run
 from .models import LOCAL, list_models, openai_compat
 from .plugins import MODES, approve, fit_context, limit_output
 from .risk import describe_risk, risk
-from .schema import schema
+from .schema import schema, untold
 from .text import DECLINED, describe, short
 
 # Set by tiny itself, so they cannot be given as options.
@@ -163,6 +163,12 @@ def print_errors(name: str, args: dict[str, Any], result: str, ok: bool) -> None
     """Print the result if it is an error, which otherwise only the model sees."""
     if not ok:
         print(f"\n[{result}]")
+
+
+def print_vague(vague: list[str]) -> None:
+    """Tell the author of the tools what the model does not know about them."""
+    for text in vague:
+        print(f"tiny: warning: {text}", file=sys.stderr)
 
 
 def make_printer(verbose: bool) -> tuple[Callable[[str, str], None], Plugin]:
@@ -381,10 +387,13 @@ def main() -> None:
         table = collect(tools, plugins)
         for tool in table.values():
             schema(tool)  # fails for unknown type hints
+        # Whoever got a packed file, which adds an empty --pack, cannot change the tools.
+        vague = [] if args.pack == "" else list(filter(None, map(untold, table.values())))
         if args.pack:
             given = sys.argv[1:]
             for path in (args.tools, args.pack):  # do not tell others your folders
                 given = [re.sub(f"(^|=){re.escape(path)}$", r"\1", arg) for arg in given]
+            print_vague(vague)
             pack(args.pack, args.tools, [*given, "--url", args.url, "--pack", ""])  # the last of an option counts
             return print(
                 f"{args.pack}: {os.path.getsize(args.pack) / 1000:.0f} KB. Whoever has it can read "
@@ -435,6 +444,8 @@ def main() -> None:
     on_text = lambda piece: None if quiet else show("content", piece)
     on_thinking = (lambda piece: show("reasoning", piece)) if args.verbose else None
     full_screen = not args.task and has_screen(args.verbose)  # connects the model itself, with its own callbacks
+    if not full_screen:
+        print_vague(vague)
     model = None if full_screen else connect(on_text=on_text, on_thinking=on_thinking)
     in_text = [
         *plugins,
@@ -453,7 +464,7 @@ def main() -> None:
     if full_screen:
         from . import ui
 
-        ui.chat(connect, args.model, table, plugins, limits, turn, args.mode, args.context, history)
+        ui.chat(connect, args.model, table, plugins, limits, turn, args.mode, args.context, history, vague)
     else:
         shown = [f"{name} ({describe_risk(tool)})" for name, tool in table.items()]
         print("tools:", ", ".join(shown) or "none (add them with --tools FILE)")

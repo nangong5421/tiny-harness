@@ -277,7 +277,11 @@ def turn_rows(s: State, index: int, width: int) -> list[tuple[list[Part], list[P
 def transcript(s: State, width: int, height: int) -> list[Row]:
     """Return the lines of the chat that are on screen. It follows new text, unless the user scrolled up."""
     if not s.turns:
-        return intro(width, height)[:height]
+        lines = [line for text in s.vague for line in wrap(text, max(width - LEFT - RIGHT, 1))]
+        if len(lines) > (room := max(height - 1, 1)):
+            lines = [*lines[: room - 1], cut("and more, start with --verbose to see all", width - LEFT - RIGHT)]
+        notes = [(spread([("class:warn", " " * LEFT + line)], [], width), None) for line in lines]
+        return [*intro(width, height - len(notes)), *notes][:height]
     rows = [row for i in range(len(s.turns)) for row in turn_rows(s, i, width)]
     for item in list(s.queued):  # sent, but the model has not seen them yet
         rows.append(([("class:dim", "  > " + cut(clean(item["task"]), width - LEFT - RIGHT))], (), "class:band", None))

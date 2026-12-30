@@ -45,6 +45,18 @@ def test_cli_does_not_take_the_version_of_another_project():
     assert p.stdout == "tiny unknown\n", p
 
 
+def test_cli_says_what_a_tool_does_not_tell_the_model():
+    url, _ = serve(END, END, END)
+    vague = "def check(service, days=1): return 'up'\n"
+    warning = "check has no docstring and no type hint for service, days"
+    p = chat_with_file(url, "", vague, "the task")
+    assert warning in p.stderr and p.stdout == "ok\n", p
+    clear = 'def check(service: str, days: int = 1):\n    """Check a service."""\n'
+    assert "check has" not in chat_with_file(url, "", clear, "the task").stderr
+    own = vague + 'check.__doc__, check.parameters = "Check a service.", {"type": "object"}\n'
+    assert "check has" not in chat_with_file(url, "", own, "the task").stderr
+
+
 def test_cli_reads_url_and_key_from_environment():
     url, got = serve(END)
     p = subprocess.run(
@@ -757,6 +769,7 @@ def test_cli_packs_everything_into_one_file():
                 for secret in (b"secret-key", folder.encode(), away.encode())
             )
             assert z.read("tiny/LICENSE") == Path("LICENSE").read_bytes()
+        assert "ping has no docstring" in p.stderr, p  # the author can fix it
         env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "API_URL")}
         p = subprocess.run(
             [sys.executable, "-I", "mine.pyz", "the task"],
@@ -772,5 +785,6 @@ def test_cli_packs_everything_into_one_file():
         )
     assert shown.stdout == f"tiny {Path('VERSION').read_text().strip()}\n", shown
     assert (p.stdout, p.returncode) == ("ok\n", 0) and results(got[1]["messages"]) == ["pong"], p
+    assert "docstring" not in p.stderr, p  # others cannot
     system = "Be brief.\n\n# Using the tools\n\nCall ping first."
     assert got[0]["seed"] == 7 and got[0]["messages"][0]["content"] == system, got[0]

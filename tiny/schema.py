@@ -123,6 +123,16 @@ def schema(fn: Tool) -> dict[str, Any]:
     return {"type": "function", "function": spec}
 
 
+def untold(fn: Tool) -> str:
+    """Say in one line what a function does not tell the model about itself, or "" if nothing is missing."""
+    missing = [] if inspect.getdoc(fn) else ["no docstring"]
+    if getattr(fn, "parameters", None) is None:
+        names = schema(fn)["function"].get("parameters", {}).get("properties", {})
+        if plain := [name for name in names if name not in get_type_hints(fn)]:
+            missing.append(f"no type hint for {', '.join(plain)}")
+    return f"{fn.__name__} has {' and '.join(missing)}, so the model may call it wrong" if missing else ""
+
+
 def problem(value: Any, spec: Any, name: str = "arguments") -> str:
     """Check a value against a JSON Schema: type, enum, anyOf, required, properties, additionalProperties, items.
 

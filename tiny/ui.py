@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import _thread, base64, collections, contextlib, functools, io, json, os, queue, shutil, signal, subprocess, sys, threading, time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from types import SimpleNamespace as State
 from typing import Any
 
@@ -569,6 +569,7 @@ def chat(
     mode: str = "ask",
     context: int | None = None,
     history: list[Message] | None = None,
+    vague: Sequence[str] = (),
 ) -> None:
     """Chat on the full screen until the user leaves.
 
@@ -585,6 +586,7 @@ def chat(
         mode: Which tools run without asking, see approve.
         context: Context size of the server, to show.
         history: Messages of the chat to continue.
+        vague: What tools do not tell the model, to show at the start.
     """
     past = past_turns(history or [])
     s = State(
@@ -616,6 +618,7 @@ def chat(
         name=name,
         mode=mode,
         context=context,
+        vague=vague,
     )
     tasks, crashed, ready = queue.Queue(), [], threading.Event()
     printed = collections.defaultdict(io.StringIO)

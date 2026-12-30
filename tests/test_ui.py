@@ -60,6 +60,7 @@ def screen_state(**more):
         option=0,
         always=set(),
         table={"add": add},
+        vague=[],
         mode="ask",
         refocus=lambda: None,
     )
@@ -309,6 +310,19 @@ def test_ui_chat_in_a_terminal():
     yes, reason, no = results(got[3]["messages"])
     assert yes == "pong" and reason.endswith("declined this call and replied: later"), (yes, reason)
     assert no == "ping was not run. The user declined it and ended the turn.", no
+
+
+def test_ui_opens_with_what_a_tool_does_not_tell_the_model():
+    s = screen_state(turns=[], vague=["check has no docstring, so the model may call it wrong"])
+    for width, height in ((80, 18), (40, 18), (30, 6)):
+        rows = [plain(parts) for parts, _ in view.transcript(s, width, height)]
+        assert len(rows) <= height and {len(row) for row in rows} == {width}, rows
+        assert "check has no docstring" in " ".join("".join(rows).split()), rows
+    s.vague = [f"tool{i} has no docstring" for i in range(30)]
+    for width, height in ((80, 18), (30, 6)):
+        rows = [plain(parts) for parts, _ in view.transcript(s, width, height)]
+        assert len(rows) == height and {len(row) for row in rows} == {width}, rows
+        assert "tool0 " in "".join(rows) and "and more" in rows[-1], rows
 
 
 def test_ui_shows_the_turns_of_a_saved_chat():
