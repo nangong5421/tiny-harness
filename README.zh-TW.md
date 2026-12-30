@@ -66,7 +66,7 @@ run("checkout 掛了，重啟 production", openai_compat("qwen3:8b"), tools=[che
 ```
 
 ```text
-ValueError: restart is marked @danger, so it needs the approve plugin: approve([restart], ask)
+ValueError: these tools need approval: check (not marked), restart (safe/danger). Add the plugin approve([check, restart], ask), or mark harmless tools @safe
 ```
 
 它不肯跑。補上審批再試一次：

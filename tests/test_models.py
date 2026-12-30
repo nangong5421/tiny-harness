@@ -2,9 +2,10 @@
 
 import http.server, json, threading
 
-from tiny import openai_compat, run
+from tiny import openai_compat
 
 from .helpers import ADD, END, add, calls, raises, serve, sse, user
+from .helpers import run_freely as run
 
 
 def test_after_model_sees_usage_but_history_does_not():

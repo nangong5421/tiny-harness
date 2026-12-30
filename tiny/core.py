@@ -6,7 +6,7 @@ import copy, inspect, json, re, threading
 from collections.abc import Callable, Iterable, Sequence
 from typing import Any
 
-from .risk import risk
+from .risk import describe_risk, risk
 from .schema import Tool, convert_all, problem, schema
 
 Message = dict[str, Any]  # one message in OpenAI chat format
@@ -58,7 +58,8 @@ def run(
             in them are run as if the model had made them. A generator continues after each message was handled.
 
     Raises:
-        ValueError: The tools or plugins are not usable, or a tool marked @danger is not covered by approve.
+        ValueError: The tools or plugins are not usable, or a tool that is not marked @safe only is not covered by
+            approve. A before_tool hook of your own covers the names in its attribute approves.
 
     Returns:
         A dict with output (the answer, or None; for "max_steps", the last one that before_finish sent back),
@@ -69,9 +70,12 @@ def run(
     hooks = lambda name: [p[name] for p in plugins if name in p]
     table = collect(tools, plugins)
     asked = {name for hook in hooks("before_tool") for name in getattr(hook, "approves", ())}
-    for name, fn in table.items():
-        if name not in asked and "danger" in [level for level, _ in getattr(fn, "risks", ())]:
-            raise ValueError(f"{name} is marked @danger, so it needs the approve plugin: approve([{name}], ask)")
+    levels = {name: describe_risk(fn) for name, fn in table.items() if name not in asked}
+    if risky := {name: level for name, level in levels.items() if level != "safe"}:
+        raise ValueError(
+            f"these tools need approval: {', '.join(f'{name} ({level})' for name, level in risky.items())}. "
+            f"Add the plugin approve([{', '.join(risky)}], ask), or mark harmless tools @safe"
+        )
     specs = [schema(f) for f in table.values()]
     history = list(history or ([{"role": "system", "content": system}] if system else []))
     history.append({"role": "user", "content": task})

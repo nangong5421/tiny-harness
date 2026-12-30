@@ -6,7 +6,7 @@ from tiny import approve, clear_old, danger, fit_context, limit_output, run, saf
 from tiny.__main__ import describe
 from tiny.risk import describe_risk, risk
 
-from .helpers import ADD, END, add, assistant, calls, raises, results, script, tool, user
+from .helpers import ADD, END, add, assistant, calls, raises, results, run_freely, script, tool, user
 
 
 def test_denied_tool_does_not_run():
@@ -40,14 +40,14 @@ def test_only_a_refusal_looks_like_one():
         (add, ADD, {"before_tool": crash}, "Error in add: KeyError: 'x'"),
         (locked, ("locked", "{}"), {}, "Error in locked: PermissionError: no access"),
     ]:
-        r = run("t", script(calls(call), END), [tool], [plugin, {"after_tool": after}])
+        r = run_freely("t", script(calls(call), END), [tool], [plugin, {"after_tool": after}])
         assert results(r["history"]) == [want], r
     assert seen == [({"a": 1, "b": 2}, False)] * 2 + [({}, False)], seen
 
 
 def test_clear_old_changes_the_view_only():
     model = script(calls(ADD), calls(ADD), END)
-    r = run("t", model, [add], [clear_old(keep=1)])
+    r = run_freely("t", model, [add], [clear_old(keep=1)])
     assert results(model.seen[-1]) == ["[cleared]", "3"] and results(r["history"]) == ["3", "3"]
 
 
@@ -59,7 +59,7 @@ def test_clear_old_can_clear_everything():
 
 def test_clear_old_keeps_results_the_model_has_not_seen():
     model = script(calls(*[ADD] * 5), END)
-    run("t", model, [add], [clear_old(keep=3)])
+    run_freely("t", model, [add], [clear_old(keep=3)])
     assert results(model.seen[-1]) == ["3"] * 5
 
 
@@ -78,10 +78,10 @@ def test_approve_asks_for_the_named_tools_only():
 
     for names, want in [(["add"], ["add"] * 2), ((n for n in ["add"]), ["add"] * 2), ("add", ["add"] * 2), (["x"], [])]:
         asked.clear()
-        r = run("t", script(calls(ADD, ADD), END), [add], [approve(names, no)])
+        r = run_freely("t", script(calls(ADD, ADD), END), [add], [approve(names, no)])
         assert asked == want and all(("declined" in x) == bool(want) for x in results(r["history"])), (want, asked, r)
     asked.clear()
-    run("t", script(calls(("add", '{"a":1,"b":2,"c":3}')), END), [add], [approve(["add"], no)])
+    run_freely("t", script(calls(("add", '{"a":1,"b":2,"c":3}')), END), [add], [approve(["add"], no)])
     assert not asked  # a call that cannot run is not worth asking about
 
 
@@ -139,7 +139,14 @@ def test_approve_modes():
     raises(KeyError, approve, tools, None, "full")
 
 
-def test_danger_needs_approval():
+def test_only_safe_tools_need_no_approval():
+    def unmarked():
+        pass
+
+    @warn
+    def w():
+        pass
+
     @danger
     def f():
         pass
@@ -150,13 +157,15 @@ def test_danger_needs_approval():
         pass
 
     no = lambda name, args: False
-    for tool in (f, g):
+    for tool in (unmarked, w, f, g):
         for plugins in ([], [approve([add], no)], [{"before_tool": lambda name, args: None}]):
-            assert "@danger" in raises(ValueError, run, "t", script(END), [tool], plugins)
-        assert "@danger" in raises(ValueError, run, "t", script(END), [], [{"tools": [tool]}])
+            assert f"need approval: {tool.__name__} (" in raises(ValueError, run, "t", script(END), [tool], plugins)
+        assert f"need approval: {tool.__name__} (" in raises(ValueError, run, "t", script(END), [], [{"tools": [tool]}])
         for covered in ([tool], tool, tool.__name__):
             assert run("t", script(END), [tool], [approve(covered, no)])["output"] == "ok"
-    assert run("t", script(END), [warn(add)])["output"] == "ok"
+    error = raises(ValueError, run, "t", script(END), [unmarked, safe(add), g])
+    assert "unmarked (not marked), g (warn/danger)" in error and "approve([unmarked, g], ask)" in error, error
+    assert run("t", script(END), [add])["output"] == "ok"
     del add.risks
 
 
@@ -183,7 +192,7 @@ def read() -> str:
 
 def test_fit_context_keeps_system_and_task():
     model = long_task(window=4000, steps=12)
-    r = run("the task", model, [read], [fit_context(4000)], system="be brief", max_steps=12)
+    r = run_freely("the task", model, [read], [fit_context(4000)], system="be brief", max_steps=12)
     assert r["state"] == "done", r["state"]
     for view in model.sent:
         assert [m["content"] for m in view[:2]] == ["be brief", "the task"]
@@ -193,7 +202,7 @@ def test_fit_context_keeps_system_and_task():
 
 def test_fit_context_changes_nothing_when_there_is_room():
     model = long_task(window=99999, steps=5)
-    r = run("t", model, [read], [fit_context(99999)])
+    r = run_freely("t", model, [read], [fit_context(99999)])
     assert r["state"] == "done" and model.sent[-1] == r["history"][:-1]
 
 
@@ -201,17 +210,17 @@ def test_fit_context_notices_a_smaller_server():
     for max_tokens in (8000, None):
         for reasoning in (False, True):
             model, plugin = long_task(window=4000, steps=20, reasoning=reasoning), fit_context(max_tokens)
-            r = run("the task", model, [read], [plugin], max_steps=20)
+            r = run_freely("the task", model, [read], [plugin], max_steps=20)
             assert r["state"] == "error" and "dropped older messages" in str(r["error"]), r["state"]
             assert len(model.sent) <= 9, len(model.sent)
-            r = run("continue", model, [read], [plugin], history=r["history"], max_steps=20)
+            r = run_freely("continue", model, [read], [plugin], history=r["history"], max_steps=20)
             assert r["state"] == "done", r.get("error")
 
 
 def test_clearing_rarely_changes_the_start_of_the_prompt():
     for plugin, most in ((clear_old(keep=4), 10), (fit_context(8000), 10)):  # of 39 steps
         model = long_task(window=99999, steps=40)
-        assert run("t", model, [read], [plugin], max_steps=40)["state"] == "done"
+        assert run_freely("t", model, [read], [plugin], max_steps=40)["state"] == "done"
         pairs = list(zip(model.sent, model.sent[1:]))
         changed = sum(after[: len(before)] != before for before, after in pairs)
         assert 0 < changed <= most, changed
@@ -227,7 +236,7 @@ def test_fit_context_forgets_what_it_cleared_when_a_new_chat_starts():
 
 
 def test_fit_context_says_when_nothing_can_be_cleared():
-    r = run("long " * 4000, script(END), plugins=[fit_context(1000)])
+    r = run_freely("long " * 4000, script(END), plugins=[fit_context(1000)])
     assert r["state"] == "error" and "does not fit" in str(r["error"]), r
 
 
@@ -308,7 +317,7 @@ def test_left_out_defaults_are_shown_and_count_for_the_risk():
 
     shown = []
     for given in '{"to": "Lin"}', '{"to": "Lin", "amount": null}':
-        run(
+        run_freely(
             "t",
             script(calls(("pay", given)), END),
             [pay],

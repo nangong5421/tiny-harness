@@ -3,8 +3,6 @@
 import contextlib, os, signal, subprocess, sys, tempfile, threading, time, unittest
 from pathlib import Path
 
-from tiny import run
-
 from .helpers import (
     ADD,
     END,
@@ -17,6 +15,7 @@ from .helpers import (
     chat_with_file,
     results,
     roles,
+    run_freely,
     serve,
     tool,
     user,
@@ -155,7 +154,7 @@ def test_ui_keeps_thoughts_and_earlier_answers():
         return {"role": "assistant", **next(replies)}
 
     feedback = iter(["again", None])
-    run("t", model, [add], [{"before_finish": lambda history: next(feedback)}, display])
+    run_freely("t", model, [add], [{"before_finish": lambda history: next(feedback)}, display])
     assert [step["name"] for step in s.turns[0]["steps"]] == [
         "Thought",
         "Said",

@@ -3,6 +3,8 @@
 import http.server, json, os, select, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
+import tiny
+
 # The tests start tiny in new processes. Do not depend on the current folder, a proxy, or the terminal's encoding.
 os.chdir(Path(__file__).resolve().parent.parent)
 os.environ.update(no_proxy="127.0.0.1", PYTHONIOENCODING="utf-8")
@@ -39,6 +41,15 @@ def script(*replies):
 
     model.seen = seen
     return model
+
+
+def run_freely(task, model, tools=(), plugins=(), **options):
+    """tiny.run() for tests that are not about approval: it does not refuse any tool."""
+    hook = lambda name, args: None
+    hook.approves = [
+        t.__name__ for t in [*tools, *(t for p in plugins if isinstance(p, dict) for t in p.get("tools", ()))]
+    ]
+    return tiny.run(task, model, tools, [*plugins, {"before_tool": hook}], **options)
 
 
 def results(messages):

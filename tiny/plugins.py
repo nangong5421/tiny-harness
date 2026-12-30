@@ -23,7 +23,8 @@ def approve(
     """Ask before running the given tools, depending on how risky they are marked.
 
     Args:
-        tools: Functions, or names. Tools given by name count as not marked. Other tools run without asking.
+        tools: Functions, or names. Tools given by name count as not marked. run() refuses
+            other tools, unless they are marked @safe only.
         ask: Takes (name, args). Only True allows the call. Text declines it and tells the model why.
         mode: "ask" runs only safe calls without asking, "auto" also warn, and "full-auto" everything.
             Tools that are not marked count as danger.
@@ -47,7 +48,7 @@ def approve(
             raise PermissionError(f"The user declined this call and replied: {answer}")
         raise PermissionError("The user declined this call. Ask what to do instead, and retry only if asked.")
 
-    before_tool.approves = set(table)  # run() refuses @danger tools that are not listed here
+    before_tool.approves = set(table)  # run() refuses other tools, unless they are marked @safe only
     return {"before_tool": before_tool}
 
 

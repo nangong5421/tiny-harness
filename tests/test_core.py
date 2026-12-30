@@ -5,10 +5,11 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Literal, Optional, TypedDict, Union
 
-from tiny import approve, run, safe, warn
+from tiny import approve, safe, warn
 from tiny.schema import problem, schema
 
 from .helpers import ADD, END, add, assistant, calls, raises, results, roles, script, user
+from .helpers import run_freely as run
 
 
 def boom() -> str:
