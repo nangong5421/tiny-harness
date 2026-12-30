@@ -1,38 +1,38 @@
 ---
-name: 缺陷回報
-about: 回報可重現的問題
+name: Bug report
+about: Report a problem that can be reproduced
 title: ""
 labels: bug
 assignees: ""
 ---
 
-<!-- 安全問題請勿在此回報，依 SECURITY.md 私下聯絡。 -->
+<!-- Do not report security issues here. Report them privately, see SECURITY.md. -->
 
-## 發生的問題
+## What happened
 
-## 重現步驟
+## Steps to reproduce
 
 1.
 2.
 3.
 
-## 預期結果
+## Expected result
 
-## 實際結果
+## Actual result
 
-<!-- 有錯誤訊息時完整貼上。 -->
+<!-- Paste the full error message, if there is one. -->
 
-## 環境
+## Environment
 
-- 版本或提交：<!-- 例如 v1.2.0，或 `git rev-parse --short HEAD` 的輸出 -->
-- 作業系統：
-- Python 版本：<!-- `python3 -V` 的輸出 -->
-- 終端機：<!-- 介面問題才需要 -->
-- 模型與伺服器：<!-- 例如 qwen3:8b、Ollama 0.40 -->
+- Version or commit: <!-- such as v1.2.0, or the output of `git rev-parse --short HEAD` -->
+- Operating system:
+- Python version: <!-- output of `python3 -V` -->
+- Terminal: <!-- only for display problems -->
+- Model and server: <!-- such as qwen3:8b, Ollama 0.40 -->
 
-## 日誌
+## Logs
 
-<!-- 先移除 API 金鑰、cookie、密碼與其他機密。 -->
+<!-- Remove API keys, cookies, passwords and other secrets first. -->
 
 ```text
 ```

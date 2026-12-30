@@ -1,22 +1,22 @@
-## 關聯議題
+## Related issue
 
-<!-- Closes #編號 或 Refs #編號；編號須指向內容相符的 issue，不適用請寫「不適用」。 -->
+<!-- "Closes #number" or "Refs #number". The issue must match this change. Write "n/a" if there is none. -->
 
-## 變更摘要
+## Summary
 
-<!-- 修改前的問題與修改後的行為。 -->
+<!-- The problem before the change, and the behavior after it. -->
 
-## 驗證指令與結果
+## Checks and results
 
-- [ ] `uv run scripts/check.py` 通過
-- [ ] 自動審查標為最高嚴重度（P1）的意見已修正或已回覆原因；沒有啟用自動審查請略過
+- [ ] `uv run scripts/check.py` passes
+- [ ] Automatic review comments of the highest severity (P1) are fixed or answered with a reason; skip this if automatic review is off
 
-<!-- 實際執行的指令與通過、失敗、跳過數；缺陷修正附修改前的失敗結果。 -->
+<!-- The commands you ran, and how many tests passed, failed and were skipped. For a bug fix, add the failing result from before the change. -->
 
-## 截圖
+## Screenshots
 
-<!-- 介面變更附修改前後截圖；不適用請寫「不適用」。 -->
+<!-- Before and after, for changes to the interface. Otherwise write "n/a". -->
 
-## 風險與回復
+## Risk and rollback
 
-<!-- 設定、權限、資料遷移的影響與回復步驟；不適用請寫「不適用」。 -->
+<!-- Effect on settings, permissions or data migration, and how to roll back. Otherwise write "n/a". -->

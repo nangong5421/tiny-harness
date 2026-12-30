@@ -1,19 +1,19 @@
 ---
-name: 功能需求
-about: 提出新功能或改善
+name: Feature request
+about: Suggest a new feature or an improvement
 title: ""
 labels: enhancement
 assignees: ""
 ---
 
-## 情境
+## Situation
 
-<!-- 想完成的事，以及目前卡住的地方。 -->
+<!-- What you want to do, and where you are stuck now. -->
 
-## 建議做法
+## Suggested solution
 
-## 其他做法
+## Alternatives
 
-<!-- 包含目前使用的替代方式。 -->
+<!-- Include any workaround you use now. -->
 
-## 影響對象
+## Who it affects

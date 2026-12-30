@@ -4,7 +4,7 @@ updates:
     directory: /
     schedule:
       interval: monthly
-    # 這些套件的新版不支援 Python 3.9。只略過版本更新，安全更新照常
+    # New versions of these do not support Python 3.9. This skips version updates only, not security updates
     ignore:
       - dependency-name: setuptools
         update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]

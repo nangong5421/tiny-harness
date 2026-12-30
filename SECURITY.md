@@ -1,51 +1,51 @@
-# 安全政策
+# Security Policy
 
-## 支援版本
+## Supported versions
 
-| 版本 | 支援 |
+| Version | Supported |
 |---|---|
-| 最新 stable 版本 | 是 |
-| `develop` 最新提交 | 是 |
-| 較舊的 tag 與 fork | 否 |
+| Latest stable release | Yes |
+| Latest commit on `develop` | Yes |
+| Older tags and forks | No |
 
-## 回報漏洞
+## Reporting a vulnerability
 
-安全問題不以公開 issue、PR 或討論回報。
+Do not report security issues in public issues, pull requests or discussions.
 
-使用本倉庫 Security 分頁的 Report a vulnerability。
+Use "Report a vulnerability" on the Security tab of this repository.
 
-回報時盡量提供：
+Include as much of this as you can:
 
-- 受影響的元件，以及測試時的提交或 tag。
-- 觸發條件：所需角色、設定、環境變數、是否需要登入。
-- 重現步驟與最小的概念驗證。
-- 觀察到的影響：哪些資料外洩或遭修改，跨越了哪個邊界。
+- The affected component, and the commit or tag you tested.
+- What it takes to trigger the issue: role, settings, environment variables, and whether a login is needed.
+- Steps to reproduce it and a minimal proof of concept.
+- The impact you observed: which data was exposed or changed, and which boundary was crossed.
 
-回報內容不包含真實憑證或個人資料，測試只在自己的安裝環境進行。
+Do not include real credentials or personal data, and test only on your own installation.
 
-## 已知限制
+## Known limitations
 
-以下是設計上的限制，不列為漏洞：
+These are limits of the design and not vulnerabilities:
 
-- 沒有沙盒。工具函式與 `--tools` 指定的檔案，以執行者的權限執行。
-- `--mode full-auto` 不詢問即執行所有工具。
-- 對話以純文字存在本機，加上 `--no-log` 可關閉。
+- There is no sandbox. Tools and the file given with `--tools` run with the permissions of the user.
+- `--mode full-auto` runs every tool without asking.
+- Chats are stored locally as plain text. Use `--no-log` to turn this off.
 
-以下情況屬於漏洞，請回報：未經核准就執行應詢問的工具、實際執行的參數與核准的不同、金鑰寫入存檔或打包檔。
+These are vulnerabilities, so please report them: a tool that should be asked about runs without approval, a tool runs with other arguments than the approved ones, or a key is written to a saved chat or a packed file.
 
-## 處理時程
+## Response times
 
-| 階段 | 目標時間 |
+| Stage | Target |
 |---|---|
-| 確認收到 | 3 個工作天 |
-| 初步評估與嚴重度 | 7 天 |
-| 高與嚴重等級的修正 | 30 天 |
-| 中與低等級的修正 | 90 天 |
+| Acknowledgement | 3 working days |
+| First assessment and severity | 7 days |
+| Fix for high and critical severity | 30 days |
+| Fix for medium and low severity | 90 days |
 
-修正無法在目標時間內完成時，會告知原因並約定新的日期。
+If a fix cannot be finished in time, we tell you why and agree on a new date.
 
-## 揭露
+## Disclosure
 
-- 採協調揭露：修正發布或回報滿 90 天前，請勿公開細節，以先到者為準。
-- 修正發布後，在 GitHub Security Advisory 寫明受影響版本、修正版本與暫時的因應方式。
-- 回報者會列名致謝，除非要求匿名。
+- We follow coordinated disclosure: do not publish details until a fix is released or 90 days have passed since the report, whichever comes first.
+- After the fix is released, a GitHub Security Advisory lists the affected versions, the fixed version and any workaround.
+- Reporters are credited by name unless they ask to stay anonymous.

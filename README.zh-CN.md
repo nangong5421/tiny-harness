@@ -140,4 +140,4 @@ uv sync --locked
 uv run scripts/check.py
 ```
 
-流程见 [CONTRIBUTING.md](CONTRIBUTING.md)（繁体中文）。维护者：[nangong5421](https://github.com/nangong5421)
+流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。维护者：[nangong5421](https://github.com/nangong5421)

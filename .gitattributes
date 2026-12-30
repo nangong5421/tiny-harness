@@ -1,8 +1,7 @@
-# 一律以 LF 收進版控。少了這一條，Windows 的編輯器會把整個檔案改成 CRLF，
-# 於是 diff 上是「整份重寫」，真正改動的那幾行完全看不出來。
+# Always store LF. Otherwise an editor on Windows can change a whole file to CRLF, and the diff hides the real change.
 * text=auto eol=lf
 
-# 二進位與鎖定檔不要碰。
+# Leave binary and lock files alone.
 *.png binary
 *.jpg binary
 *.gif binary

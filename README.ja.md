@@ -140,4 +140,4 @@ uv sync --locked
 uv run scripts/check.py
 ```
 
-手順は [CONTRIBUTING.md](CONTRIBUTING.md)（繁体字中国語）にあります。メンテナー：[nangong5421](https://github.com/nangong5421)
+手順は [CONTRIBUTING.md](CONTRIBUTING.md) にあります。メンテナー：[nangong5421](https://github.com/nangong5421)

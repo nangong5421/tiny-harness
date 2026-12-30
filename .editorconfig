@@ -10,6 +10,6 @@ trim_trailing_whitespace = true
 indent_style = space
 indent_size = 2
 
-# Markdown 以行尾兩個空格表示換行。
+# In Markdown, two spaces at the end of a line mean a line break.
 [*.md]
 trim_trailing_whitespace = false
