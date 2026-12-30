@@ -30,4 +30,4 @@ tiny-harness：Python 輕量級 agent harness，讓模型呼叫使用者寫的 P
 - 核心只做迴圈、工具、hook 與模型介面；具體工具、儲存與多代理由使用者以現有介面擴充。
 - `tiny/` 只用函式，不定義 class；支援 Python 3.9。
 - 只有 `ui.py` 與 `view.py` 可匯入 prompt_toolkit；其他檔案匯入它時，要在 `pack()` 排除。
-- `README.md` 與 `README.zh-TW.md` 同步更新。
+- `README.md`、`README.zh-TW.md`、`README.zh-CN.md` 與 `README.ja.md` 同步更新。

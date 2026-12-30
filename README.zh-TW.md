@@ -4,6 +4,8 @@
   <p>
     <a href="README.md"><img src="https://img.shields.io/badge/English-555555?style=for-the-badge" alt="English"></a>
     <a href="README.zh-TW.md"><img src="https://img.shields.io/badge/%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87-FF5A1F?style=for-the-badge" alt="繁體中文"></a>
+    <a href="README.zh-CN.md"><img src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-555555?style=for-the-badge" alt="简体中文"></a>
+    <a href="README.ja.md"><img src="https://img.shields.io/badge/%E6%97%A5%E6%9C%AC%E8%AA%9E-555555?style=for-the-badge" alt="日本語"></a>
   </p>
   <p>
     <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.9%2B-FF5A1F" alt="Python 3.9+"></a>
@@ -86,7 +88,7 @@ result = run(
     tools=[check, restart],
     plugins=[approve([check, restart], ask)],
 )
-print(result["output"])
+print(result["output"] or result.get("error", result["state"]))
 ```
 
 ## 加外掛：記錄每次工具呼叫
