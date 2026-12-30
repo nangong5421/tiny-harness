@@ -43,7 +43,7 @@ python3 -m tiny qwen3:8b --tools ops.py
 checkout 还好吗？
 ```
 
-## 拉拉看：危险操作先审批
+## 拉一下试试：危险操作先审批
 
 没有标记的函数，每次都会问。加上 `@safe` 就直接运行，`@danger` 可以写条件。在 `ops.py` 里再加一个会重启服务的函数，只有 staging 能直接动手：
 

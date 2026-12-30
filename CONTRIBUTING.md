@@ -25,7 +25,7 @@ Docs: 補齊本機安裝步驟
 
 ## Environment variables
 
-The program only reads `API_URL` and `API_KEY` from the environment and does not load `.env` files. When a variable is added or removed, update `.env.development.example` as well. Never commit real `.env.*` files, credentials or personal settings.
+The program reads the server address and key from `API_URL` and `API_KEY` in the environment. It does not load `.env` files. When a variable is added or removed, update `.env.development.example` as well. Never commit real `.env.*` files, credentials or personal settings.
 
 ## Releases
 
