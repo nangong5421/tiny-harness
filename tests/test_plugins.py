@@ -38,10 +38,10 @@ def test_only_a_refusal_looks_like_one():
     for tool, call, plugin, want in [
         (add, ADD, {"before_tool": refuse}, "add was not run. Too expensive."),
         (add, ADD, {"before_tool": crash}, "Error in add: KeyError: 'x'"),
-        (locked, ("locked", "{}"), {}, "Error in locked: PermissionError: no access"),
+        (locked, ("locked", "{}"), {}, "Error in locked: PermissionError: no access (test_plugins.py, line "),
     ]:
         r = run_freely("t", script(calls(call), END), [tool], [plugin, {"after_tool": after}])
-        assert results(r["history"]) == [want], r
+        assert results(r["history"])[0].startswith(want), r
     assert seen == [({"a": 1, "b": 2}, False)] * 2 + [({}, False)], seen
 
 

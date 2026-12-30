@@ -353,6 +353,17 @@ def test_cli_shows_tool_errors():
     assert "[Error in nope" in chat(url, "hi\n").stdout
 
 
+def test_cli_shows_the_line_of_an_error_in_the_tools_file():
+    source = "from tiny import safe\n@safe\ndef look() -> str:\n    return {}['key']\n"
+    url, got = serve(calls(("look", "{}")), END)
+    p = chat_with_file(url, "", source, "the task")
+    assert results(got[1]["messages"]) == ["Error in look: KeyError: 'key' (mine.py, line 4)"], got[1]
+    assert "KeyError: 'key' (mine.py, line 4)" in p.stderr, p
+    source = "def hook(messages):\n    raise ValueError('no')\nplugins = [{'before_model': hook}]\n"
+    p = chat_with_file(serve(END)[0], "", source, "the task")
+    assert p.returncode == 1 and "ValueError: no (mine.py, line 2)" in p.stderr, p
+
+
 def test_cli_verbose_shows_everything_the_model_returns():
     thinking = {**calls(("ping", "{}")), "content": "checking", "reasoning": "need 時間"}
     for flags, shown in ([], False), (["--verbose"], True):
@@ -462,7 +473,7 @@ def test_cli_refuses_bad_tools_files():
         ("plugins = {'before_tool': print}", "before_tool"),
         ("async def f(): pass", "async"),
         ("def f(a: 'Nope'): pass", "Nope"),
-        ("import os; os.environ['MISSING']", "KeyError"),
+        ("import os\nos.environ['MISSING']", "KeyError: 'MISSING' (mine.py, line 2)"),
     ]:
         p = chat_with_file("http://127.0.0.1:1", "", source)
         assert p.returncode == 2 and want in p.stderr and "Traceback" not in p.stderr, (source, p)

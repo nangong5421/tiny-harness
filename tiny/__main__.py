@@ -8,12 +8,14 @@ from pathlib import Path
 from typing import Any, NoReturn
 
 from .chats import CHATS, make_log, read_chat
-from .core import Message, Model, Plugin, Tool, collect, run
+from .core import Message, Model, Plugin, Tool, collect, explain, run
 from .models import LOCAL, list_models, openai_compat
 from .plugins import MODES, approve, fit_context, limit_output
 from .risk import describe_risk, risk
 from .schema import schema, untold
 from .text import DECLINED, describe, short
+
+LOADED = "<run_path>"  # the module name of the tools file
 
 # Set by tiny itself, so they cannot be given as options.
 FIXED = {"model", "messages", "tools", "url", "key", "on_text", "on_thinking"}
@@ -31,7 +33,7 @@ def load_file(path: str) -> tuple[list[Tool], list[Plugin], Callable[..., Model]
         The function named connect_model, which takes what openai_compat takes, or openai_compat if there is none.
         The docstring of the file: notes for the model on using the tools together.
     """
-    module = sys.modules["<run_path>"] = types.ModuleType("<run_path>")
+    module = sys.modules[LOADED] = types.ModuleType(LOADED)
     module.__file__, names = path, vars(module)
     sys.path.insert(0, os.path.dirname(os.path.abspath(path)))  # so it can import modules next to it
     exec(compile(__spec__.loader.get_data(path), path, "exec"), names)  # the loader also reads from a packed file
@@ -43,7 +45,7 @@ def load_file(path: str) -> tuple[list[Tool], list[Plugin], Callable[..., Model]
     tools = [
         f
         for name, f in names.items()
-        if isinstance(f, types.FunctionType) and f.__module__ == "<run_path>" and name[0] != "_" and f not in used
+        if isinstance(f, types.FunctionType) and f.__module__ == LOADED and name[0] != "_" and f not in used
     ]
     notes = inspect.cleandoc(names.get("__doc__") or "")
     return list(dict.fromkeys(tools)), plugins, connect_model, notes  # one function can have two names
@@ -222,7 +224,7 @@ def take_turn(
         return result["history"], "[stopped: you said no]"
     if "error" in result:
         e, kept = result["error"], len(result["history"]) > len(history) + 1
-        reason = str(e) or "interrupted" if result["state"] == "interrupted" else f"{type(e).__name__}: {e}"
+        reason = str(e) or "interrupted" if result["state"] == "interrupted" else explain(e, LOADED)
         note = f"[{'stopped, finished steps are kept' if kept else 'turn dropped'}] {reason}"
         return result["history"] if kept else history, note
     if result["state"] == "done" and not result["output"].strip():
@@ -363,7 +365,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def fail(what: str, e: BaseException) -> NoReturn:
-    print(f"tiny: error: {what}: {type(e).__name__}: {e}", file=sys.stderr)
+    print(f"tiny: error: {what}: {explain(e, LOADED)}", file=sys.stderr)
     sys.exit(2)
 
 

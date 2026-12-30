@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Literal, Optional, TypedDict, Union
 
 from tiny import approve, safe, warn
+from tiny.core import explain
 from tiny.schema import problem, schema
 
 from .helpers import ADD, END, add, assistant, calls, raises, results, roles, script, user
@@ -534,7 +535,8 @@ def test_tools_that_run_at_the_same_time_can_fail_or_be_stopped():
 
     tools, both = [bad, *three_tools([], 0.4)], calls(("bad", "{}"), ("one", "{}"), ("three", "{}"))
     r = run("t", script(both, END), tools)
-    assert results(r["history"]) == ["Error in bad: OSError: gone", "one", "three"], r
+    gone = f"Error in bad: OSError: gone (test_core.py, line {bad.__code__.co_firstlineno + 2})"
+    assert results(r["history"]) == [gone, "one", "three"], r
 
     def broken(name, args, text, ok):
         raise ValueError("hook")
@@ -549,13 +551,27 @@ def test_tools_that_run_at_the_same_time_can_fail_or_be_stopped():
 
     r = run("t", script(both, END), tools, [{"before_tool": stop}])
     want = [
-        "Error in bad: OSError: gone",
+        gone,
         "Stopped before a result was recorded. The tool may have run, so check first.",
         "three was not run. The user stopped it.",
     ]
     assert r["state"] == "interrupted" and results(r["history"]) == want, r
     time.sleep(0.5)  # a result that comes too late must not change the history
     assert results(r["history"]) == want, r
+
+
+def test_errors_say_where_they_come_from():
+    def bare() -> str:
+        raise AssertionError
+
+    r = run("t", script(calls(("bare", "{}")), END), [bare])
+    assert results(r["history"]) == [
+        f"Error in bare: AssertionError (test_core.py, line {bare.__code__.co_firstlineno + 1})"
+    ]
+    try:
+        compile("def x(:", "other.py", "exec")
+    except SyntaxError as e:
+        assert explain(e, __name__).count("line") == 1, explain(e, __name__)
 
 
 def test_inbox_adds_messages_and_runs_their_calls():

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import copy, inspect, json, re, threading
+import copy, inspect, json, os, re, threading, traceback
 from collections.abc import Callable, Iterable, Sequence
 from typing import Any
 
@@ -219,8 +219,19 @@ def reason(name: str, result: str) -> str:
     return re.sub(rf"^(Error in {name}: (\w+: (?=\S))?|{name} was not run\. )", "", result)
 
 
-def failure(name: str, e: BaseException) -> str:
-    return f"Error in {name}: {type(e).__name__}: {e}"
+def failure(name: str, e: BaseException, module: str = "") -> str:
+    return f"Error in {name}: {explain(e, module)}"
+
+
+def explain(e: BaseException, module: str = "") -> str:
+    """Describe an exception, and where in the module it came from: "KeyError: 'x' (ops.py, line 3)"."""
+    text, where = ": ".join(filter(None, [type(e).__name__, str(e)])), ""
+    if isinstance(e, SyntaxError):  # says where it is
+        return text
+    for frame, line in traceback.walk_tb(e.__traceback__):
+        if frame.f_globals.get("__name__") == module:
+            where = f" ({os.path.basename(frame.f_code.co_filename)}, line {line})"
+    return text + where
 
 
 def check(call: dict[str, Any], table: dict[str, Tool], cut_off: bool = False) -> tuple[str, dict[str, Any], str]:
@@ -274,4 +285,4 @@ def execute(tool: Tool, args: dict[str, Any]) -> tuple[str, bool]:
     try:
         return str(tool(**convert_all(tool, args))), True
     except (Exception, SystemExit) as e:
-        return failure(tool.__name__, e), False
+        return failure(tool.__name__, e, tool.__module__), False
