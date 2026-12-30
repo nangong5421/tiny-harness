@@ -1,6 +1,6 @@
 """The tiny command in plain text: chats, one task, saving, resuming and packing."""
 
-import contextlib, http.server, json, os, signal, subprocess, sys, tempfile, threading, time, zipfile
+import contextlib, http.server, json, os, shutil, signal, subprocess, sys, tempfile, threading, time, zipfile
 from pathlib import Path
 
 from tiny.__main__ import describe, make_printer, take_turn
@@ -33,6 +33,16 @@ def test_cli_url_chat_with_tool():
 def test_cli_shows_its_version():
     p = subprocess.run([sys.executable, "-m", "tiny", "--version"], capture_output=True, text=True, timeout=20)
     assert (p.returncode, p.stdout) == (0, f"tiny {Path('VERSION').read_text().strip()}\n"), p
+
+
+def test_cli_does_not_take_the_version_of_another_project():
+    with tempfile.TemporaryDirectory() as folder:  # only the tiny folder was copied
+        shutil.copytree("tiny", Path(folder, "tiny"))
+        Path(folder, "VERSION").write_text("9.9.9")
+        Path(folder, "pyproject.toml").write_text('[project]\nname = "shop"')
+        code = "import sys; sys.path.insert(0, '.'); sys.argv = ['tiny', '--version']; from tiny.__main__ import main; main()"
+        p = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, cwd=folder)
+    assert p.stdout == "tiny unknown\n", p
 
 
 def test_cli_reads_url_and_key_from_environment():
@@ -746,6 +756,7 @@ def test_cli_packs_everything_into_one_file():
                 for name in z.namelist()
                 for secret in (b"secret-key", folder.encode(), away.encode())
             )
+            assert z.read("tiny/LICENSE") == Path("LICENSE").read_bytes()
         env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "API_URL")}
         p = subprocess.run(
             [sys.executable, "-I", "mine.pyz", "the task"],

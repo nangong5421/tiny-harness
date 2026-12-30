@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import argparse, importlib.util, inspect, json, os, re, sys, time, types, zipfile
+import argparse, contextlib, importlib.util, inspect, json, os, re, sys, time, types, zipfile
 from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any, NoReturn
@@ -49,17 +49,20 @@ def load_file(path: str) -> tuple[list[Tool], list[Plugin], Callable[..., Model]
     return list(dict.fromkeys(tools)), plugins, connect_model, notes  # one function can have two names
 
 
-def version() -> str:
-    """Return the version of tiny."""
-    try:  # the project folder or a packed file
-        return __spec__.loader.get_data(str(Path(__file__).parents[1] / "VERSION")).decode().strip()
-    except OSError:  # installed
-        from importlib import metadata
+def read_own(name: str) -> str:
+    """Return the text of VERSION or LICENSE, or "" if only the tiny folder was copied into another project."""
+    package = Path(__file__).parent
+    read = lambda path: __spec__.loader.get_data(str(path)).decode()  # also reads from a packed file
+    with contextlib.suppress(OSError):
+        return read(package / name)  # where pack() puts it
+    with contextlib.suppress(OSError):
+        if 'name = "tiny-agent-harness"' in read(package.parent / "pyproject.toml"):
+            return read(package.parent / name)
+    from importlib import metadata
 
-        try:
-            return metadata.version("tiny-agent-harness")
-        except metadata.PackageNotFoundError:  # only the tiny folder was copied
-            return "unknown"
+    for installed in metadata.distributions(name="tiny-agent-harness", path=[str(package.parent)]):
+        return installed.version if name == "VERSION" else installed.read_text(f"licenses/{name}") or ""
+    return ""
 
 
 def pack(target: str, tools: str, args: list[str]) -> None:
@@ -72,7 +75,9 @@ def pack(target: str, tools: str, args: list[str]) -> None:
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("__main__.py", start)
         z.write(tools, "tools.py")
-        z.writestr("VERSION", version())
+        for name in ("VERSION", "LICENSE"):
+            if text := read_own(name):
+                z.writestr(f"tiny/{name}", text)
         for source in Path(__file__).parent.glob("*.py"):
             if source.name not in ("ui.py", "view.py"):  # these need prompt_toolkit
                 z.write(source, f"tiny/{source.name}")
@@ -327,7 +332,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--version", action="store_true", help="print the version and exit")
     args = parser.parse_intermixed_args()  # the task can come after the options
     if args.version:
-        print(f"tiny {version()}")
+        print(f"tiny {read_own('VERSION').strip() or 'unknown'}")
         sys.exit()
     args.url = args.url.rstrip("/")
     if len(list(filter(None, args.tools or []))) > 1:  # a packed file adds an empty one
