@@ -25,7 +25,7 @@ tiny-harness: a lightweight agent harness in Python. It lets a model call Python
 
 - Branch from `develop` as `<account>/<type>/<topic>`. Commit as `<Type>: <description>`, with the description in Traditional Chinese. Type is one of `Feat`, `Fix`, `Refactor`, `Docs`, `Test` or `Chore`.
 - Do not add agent attribution to commits or pull requests. Ask before pushing, releasing or rewriting history.
-- Do not read or print `.env.*` files or credentials.
+- Do not read or print `.env`, `.env.*` or credentials. The exception is `.env.development.example`, which holds no real values.
 - Ask before adding dependencies or changing settings or permissions.
 - The core only has the loop, tools, hooks and the model interface. Specific tools, storage and multiple agents are built by users on these interfaces.
 - `tiny/` uses functions only and defines no classes. It supports Python 3.9.
