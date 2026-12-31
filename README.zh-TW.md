@@ -11,6 +11,7 @@
     <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.9%2B-FF5A1F" alt="Python 3.9+"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FF5A1F" alt="MIT license"></a>
     <a href="https://pypi.org/project/tiny-agent-harness/"><img src="https://img.shields.io/pypi/v/tiny-agent-harness?color=FF5A1F" alt="PyPI"></a>
+    <a href="https://pepy.tech/projects/tiny-agent-harness"><img src="https://img.shields.io/pepy/dt/tiny-agent-harness?color=FF5A1F" alt="Downloads"></a>
   </p>
 </div>
 
